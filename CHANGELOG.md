@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## Unreleased
 
+## [0.2.1] - 2026-12-28
+
 ### Fixed
 
 - With **Gapless playback** on in **Settings › Audio**, some songs that end in silence got stuck there, switching between
@@ -341,6 +343,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - **Settings › About › Check for updates** installs new versions from inside the app, and a *What's new* dialog
   after an update shows what changed.
 
+[0.2.1]: https://github.com/daviblro/own-music/releases/tag/v0.2.1
 [0.2.0]: https://github.com/daviblro/own-music/releases/tag/v0.2.0
 [0.1.17]: https://github.com/daviblro/own-music/releases/tag/v0.1.17
 [0.1.16]: https://github.com/daviblro/own-music/releases/tag/v0.1.16
