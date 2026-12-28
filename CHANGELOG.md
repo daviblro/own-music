@@ -10,6 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## Unreleased
 
+### Fixed
+
+- Searching for lyrics online in **Edit lyrics** no longer closes the app when you search again with results on
+  screen.
+
 ## [0.2.1] - 2026-12-28
 
 ### Fixed

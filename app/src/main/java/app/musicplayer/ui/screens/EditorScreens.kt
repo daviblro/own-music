@@ -353,12 +353,14 @@ internal fun LyricsSearchSheet(song: Song, onDismiss: () -> Unit, onPick: (Strin
             OutlinedTextField(query, { query = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(artist, { artist = it }, label = { Text("Artist") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
             androidx.compose.material3.FilledTonalButton(onClick = { token++ }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text("Search") }
+            // The list reads its items again before it leaves the screen, when a new search has already cleared [results]
+            val found = results
             when {
-                results == null -> androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 12.dp))
-                results!!.isEmpty() -> Text(error ?: "No lyrics found", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp))
+                found == null -> androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                found.isEmpty() -> Text(error ?: "No lyrics found", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp))
                 else -> androidx.compose.foundation.lazy.LazyColumn(Modifier.height(380.dp)) {
-                    items(results!!.size) { i ->
-                        val r = results!![i]
+                    items(found.size) { i ->
+                        val r = found[i]
                         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                             Text(r.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                             Text("${r.artist} · ${r.album} · ${r.durationSec / 60}:${"%02d".format(r.durationSec % 60)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
