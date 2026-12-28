@@ -10,6 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## Unreleased
 
+### Fixed
+
+- With **Gapless playback** on in **Settings › Audio**, some songs that end in silence got stuck there, switching between
+  play and pause without moving on to the next song.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

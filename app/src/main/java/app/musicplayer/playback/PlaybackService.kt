@@ -22,6 +22,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.ShuffleOrder
@@ -127,6 +128,20 @@ class PlaybackService : MediaLibraryService() {
     /** Progressive sources whose extractors include the native APE / WavPack / DSD decoder. */
     private fun mediaSources() = DefaultMediaSourceFactory(this, NativeAudioExtractor.factory(this, app.settings.state.value.customDecoder))
 
+    /**
+     * Media3 reads on in a local file only when less than a second is left to play. The position stands still while
+     * [EdgeSilence] holds back the silence a song ends with, so the rest of the file, and with it the end, would never
+     * be read: always keep more than it can hold.
+     */
+    private fun loadControl() = DefaultLoadControl.Builder()
+        .setBufferDurationsMsForLocalPlayback(
+            (EdgeSilence.MAX_US / 1000).toInt() + 2_000,
+            DefaultLoadControl.DEFAULT_MAX_BUFFER_FOR_LOCAL_PLAYBACK_MS,
+            DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_FOR_LOCAL_PLAYBACK_MS,
+            DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_FOR_LOCAL_PLAYBACK_MS,
+        )
+        .build()
+
     /** "Auto play": headphones or a speaker, by cable, USB or Bluetooth, were connected. */
     private val outputs = object : AudioDeviceCallback() {
         private var first = true
@@ -141,6 +156,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         player = ExoPlayer.Builder(this, renderers(), mediaSources())
+            .setLoadControl(loadControl())
             .setAudioAttributes(musicAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
@@ -464,7 +480,7 @@ class PlaybackService : MediaLibraryService() {
         // or the outgoing track drops out for a moment
         val lead = (left - cf).coerceIn(minOf(500L, left / 2), TAIL_LEAD_MS)
         val at = player.currentPosition + lead
-        val t = ExoPlayer.Builder(this, renderers(), mediaSources()).setAudioAttributes(musicAttributes, false).build()
+        val t = ExoPlayer.Builder(this, renderers(), mediaSources()).setLoadControl(loadControl()).setAudioAttributes(musicAttributes, false).build()
         tail = t
         // Same session, so the system's equalizer stays on it
         if (player.audioSessionId != C.AUDIO_SESSION_ID_UNSET) t.audioSessionId = player.audioSessionId

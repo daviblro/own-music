@@ -146,7 +146,9 @@ Measurements were taken from UI-automator dumps of both apps on the same emulato
   up to 2 s ahead and the main player only moves on once it is playing; when it isn't ready in time the track plays to
   its end. How late it starts is measured and remembered. Other track changes don't fade.
 * Gapless: ExoPlayer joins queued tracks without a gap by itself. The setting also trims silence
-  below -60 dB, only in the last 10 s and the first 3 s of a track, never inside it.
+  below -60 dB, only in the last 10 s and the first 3 s of a track, never inside it. The player
+  keeps at least 12 s loaded ahead, more than the trimming can hold back, or it would wait
+  forever for the end of the song.
 * Cast uses Media3 `CastPlayer` with the default receiver. A small HTTP server on the phone
   (`LocalMediaServer`, random per-session token, Range support) serves the songs and artwork to
   the Cast device. Queue, position and play state move both ways; "Continue on this phone when

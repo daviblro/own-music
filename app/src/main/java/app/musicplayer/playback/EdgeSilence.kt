@@ -105,11 +105,12 @@ class EdgeSilence : BaseAudioProcessor() {
         return true
     }
 
-    private companion object {
+    companion object {
         /** -60 dB: below what is heard, above the noise a lossy encoder leaves in silence. */
-        const val THRESHOLD = 33
+        private const val THRESHOLD = 33
+        /** The most silence dropped at either end. The player must have more than this loaded ahead (see PlaybackService). */
         const val MAX_US = 10_000_000L
-        const val END_US = 500_000L
+        private const val END_US = 500_000L
     }
 }
 
